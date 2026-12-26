@@ -168,12 +168,10 @@
   .action-btn:hover{color:var(--bright);background:var(--sub-alt)}
   .action-btn.primary{color:var(--accent)}
 
-  /* ---------- panels ---------- */
-  .panel{display:none;margin-top:2.4rem;background:var(--sub-alt);border-radius:.9rem;padding:1.3rem 1.4rem;animation:rise .3s ease}
-  .panel.show{display:block}
-  .panel h2{margin:0 0 .9rem;font-size:1rem;font-weight:600;color:var(--bright)}
-  .panel p{margin:.4rem 0;color:var(--sub-soft);font-size:.92rem;line-height:1.65}
-  .panel p b{color:var(--text);font-weight:600}
+  /* ---------- popup riwayat & cara main ---------- */
+  .modal-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:.2rem}
+  .info-body p{margin:.4rem 0;color:var(--sub-soft);font-size:.92rem;line-height:1.65}
+  .info-body p b{color:var(--text);font-weight:600}
   .history-empty{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub)}
   .history-row{
     display:grid;grid-template-columns:5.2rem 1fr auto auto auto;gap:1rem;align-items:baseline;
@@ -264,7 +262,7 @@
   @media (prefers-reduced-motion:reduce){
     .caret{transition:none;animation:none}
     .words{transition:none}
-    .results.show,.panel{animation:none}
+    .results.show,.modal{animation:none}
   }
 </style>
 </head>
@@ -285,10 +283,10 @@
       <button class="icon-btn" id="nav-test" aria-label="Tes mengetik" title="Tes mengetik">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg><span class="nav-label">tes</span>
       </button>
-      <button class="icon-btn" id="nav-history" aria-label="Riwayat skor" aria-expanded="false" title="Riwayat skor">
+      <button class="icon-btn" id="nav-history" aria-label="Riwayat skor" aria-haspopup="dialog" aria-controls="history-modal" aria-expanded="false" title="Riwayat skor">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg><span class="nav-label">papan skor</span>
       </button>
-      <button class="icon-btn" id="nav-info" aria-label="Cara main" aria-expanded="false" title="Cara main">
+      <button class="icon-btn" id="nav-info" aria-label="Cara main" aria-haspopup="dialog" aria-controls="info-modal" aria-expanded="false" title="Cara main">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="nav-label">tentang</span>
       </button>
     </nav>
@@ -400,22 +398,40 @@
         </button>
       </div>
     </section>
-
-    <section class="panel" id="history-panel">
-      <h2>Riwayat skor <span style="color:var(--sub);font-weight:400;font-size:.85rem">— sesi ini</span></h2>
-      <div id="history-list"><div class="history-empty">Belum ada hasil. Selesaikan satu tes dulu, skornya muncul di sini.</div></div>
-    </section>
-
-    <section class="panel" id="info-panel">
-      <h2>Cara main</h2>
-      <p>Klik area teks (atau tekan tombol apa saja), lalu ketik kata yang muncul secepat dan setepat mungkin. Timer mulai jalan pada ketikan pertamamu. Pilih <b>latihan</b> kalau mau berlatih tanpa batas waktu — timernya menghitung naik, katanya tidak habis, dan tekan <b>selesai</b> kapan pun kamu mau melihat hasil.</p>
-      <p><b>WPM</b> adalah jumlah kata per menit — satu kata dihitung 5 karakter yang benar, termasuk spasi. <b>Akurasi</b> mengukur ketepatan setiap ketikan, dan <b>konsistensi</b> mengukur seberapa stabil kecepatanmu selama tes.</p>
-      <p>Salah ketik? Tekan <b>Backspace</b> untuk membetulkan, bahkan kembali ke kata sebelumnya yang masih salah. Spasi melompat ke kata berikutnya.</p>
-      <p>Mode <b>kata</b> berisi kata acak dari bahasa pilihanmu — klik nama bahasa di atas teks untuk mengganti, ada <b>48 bahasa</b> dari Jawa, Sunda, dan Melayu sampai Inggris, Jepang, Arab, dan Mandarin. Nyalakan <b>tanda baca</b> atau <b>angka</b> untuk tantangan ekstra. Mode <b>kalimat</b> berisi kalimat utuh dengan huruf kapital dan titik.</p>
-      <p>Bahasa Jepang memakai <b>romaji</b> dan Mandarin memakai <b>pinyin</b> supaya bisa diketik dengan keyboard biasa. Bahasa beraksara lain — Arab, Ibrani, Persia, Urdu, Korea, Rusia, Hindi, Thailand, dan lainnya — mengikuti layout keyboard bahasa tersebut.</p>
-      <p>Pilihan bahasa dan daftar kata umum ini terinspirasi dari <b>Monkeytype</b>, proyek open source berlisensi GPL-3.0.</p>
-    </section>
   </main>
+
+  <div class="modal-backdrop" id="history-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="modal-head">
+        <h2 id="history-title">Riwayat skor <span>— sesi ini</span></h2>
+        <button class="modal-close" id="history-close" aria-label="Tutup riwayat skor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="history-list"><div class="history-empty">Belum ada hasil. Selesaikan satu tes dulu, skornya muncul di sini.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="info-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <div class="modal-head">
+        <h2 id="info-title">Cara main</h2>
+        <button class="modal-close" id="info-close" aria-label="Tutup cara main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body info-body">
+        <p>Klik area teks (atau tekan tombol apa saja), lalu ketik kata yang muncul secepat dan setepat mungkin. Timer mulai jalan pada ketikan pertamamu. Pilih <b>latihan</b> kalau mau berlatih tanpa batas waktu — timernya menghitung naik, katanya tidak habis, dan tekan <b>selesai</b> kapan pun kamu mau melihat hasil.</p>
+        <p><b>WPM</b> adalah jumlah kata per menit — satu kata dihitung 5 karakter yang benar, termasuk spasi. <b>Akurasi</b> mengukur ketepatan setiap ketikan, dan <b>konsistensi</b> mengukur seberapa stabil kecepatanmu selama tes.</p>
+        <p>Salah ketik? Tekan <b>Backspace</b> untuk membetulkan, bahkan kembali ke kata sebelumnya yang masih salah. Spasi melompat ke kata berikutnya.</p>
+        <p>Mode <b>kata</b> berisi kata acak dari bahasa pilihanmu — klik nama bahasa di atas teks untuk mengganti, ada <b>48 bahasa</b> dari Jawa, Sunda, dan Melayu sampai Inggris, Jepang, Arab, dan Mandarin. Nyalakan <b>tanda baca</b> atau <b>angka</b> untuk tantangan ekstra. Mode <b>kalimat</b> berisi kalimat utuh dengan huruf kapital dan titik.</p>
+        <p>Bahasa Jepang memakai <b>romaji</b> dan Mandarin memakai <b>pinyin</b> supaya bisa diketik dengan keyboard biasa. Bahasa beraksara lain — Arab, Ibrani, Persia, Urdu, Korea, Rusia, Hindi, Thailand, dan lainnya — mengikuti layout keyboard bahasa tersebut.</p>
+        <p>Pilihan bahasa dan daftar kata umum ini terinspirasi dari <b>Monkeytype</b>, proyek open source berlisensi GPL-3.0.</p>
+      </div>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="lang-modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-label="Pilih bahasa">
@@ -995,7 +1011,7 @@
 
   document.addEventListener("keydown",function(e){
     if(modalOpen){
-      if(e.key==="Escape"){ e.preventDefault(); closeLangModal(); }
+      if(e.key==="Escape"){ e.preventDefault(); if(activePopup) closePopup(); else closeLangModal(); }
       return; /* biarkan mengetik di kotak pencarian bahasa */
     }
     if(e.key==="Tab"){
@@ -1061,16 +1077,41 @@
   $("brand").addEventListener("click",function(e){ e.preventDefault(); reset(true); });
   $("nav-test").addEventListener("click",function(){ reset(true); window.scrollTo({top:0,behavior:"smooth"}); });
 
-  function bindPanel(btnId,panelId){
-    $(btnId).addEventListener("click",function(){
-      var panel=$(panelId);
-      panel.classList.add("show");
-      $(btnId).setAttribute("aria-expanded","true");
-      panel.scrollIntoView({behavior:"smooth",block:"start"});
+  /* popup riwayat skor & cara main: klik nav membuka, klik area di luar
+     popup, tombol tutup, atau Esc menutupnya */
+  var activePopup=null, activePopupBtn=null;
+  function openPopup(modalId,btnId){
+    if(activePopup) closePopup();
+    activePopup=$(modalId); activePopupBtn=$(btnId);
+    activePopup.hidden=false;
+    modalOpen=true;
+    document.body.classList.add("modal-open");
+    activePopupBtn.setAttribute("aria-expanded","true");
+    inputEl.blur();
+    var closeBtn=activePopup.querySelector(".modal-close");
+    if(closeBtn) closeBtn.focus();
+  }
+  function closePopup(){
+    if(!activePopup) return;
+    activePopup.hidden=true;
+    activePopup=null;
+    modalOpen=false;
+    document.body.classList.remove("modal-open");
+    if(activePopupBtn){
+      activePopupBtn.setAttribute("aria-expanded","false");
+      activePopupBtn.focus();
+      activePopupBtn=null;
+    }
+  }
+  function bindPopup(btnId,modalId,closeId){
+    $(btnId).addEventListener("click",function(){ openPopup(modalId,btnId); });
+    $(closeId).addEventListener("click",closePopup);
+    $(modalId).addEventListener("click",function(e){
+      if(e.target===$(modalId)) closePopup(); /* klik backdrop di luar popup */
     });
   }
-  bindPanel("nav-history","history-panel");
-  bindPanel("nav-info","info-panel");
+  bindPopup("nav-history","history-modal","history-close");
+  bindPopup("nav-info","info-modal","info-close");
 
   /* ---------- pemilih bahasa ---------- */
   var modalOpen=false;
