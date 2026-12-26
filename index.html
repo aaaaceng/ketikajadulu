@@ -138,6 +138,8 @@
   .restart-btn:hover{color:var(--bright)}
   .restart-btn:active{transform:rotate(-140deg)}
   .restart-btn svg{width:1.25rem;height:1.25rem}
+  .finish-btn{display:none;margin-top:.6rem}
+  .finish-btn.show{display:inline-flex}
 
   /* focus mode while typing */
   body.typing header,body.typing .config,body.typing footer,body.typing .lang{opacity:.12}
@@ -323,6 +325,7 @@
       <button data-time="15">15</button>
       <button data-time="30" class="active">30</button>
       <button data-time="60">60</button>
+      <button data-time="0" title="Tanpa batas waktu, buat melemaskan tangan atau belajar dulu">bebas</button>
     </div>
   </div>
 
@@ -357,6 +360,7 @@
         <button class="restart-btn" id="restart-btn" aria-label="Ulangi tes" title="Ulangi tes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
         </button>
+        <button class="action-btn primary finish-btn" id="finish-btn" title="Akhiri sesi bebas dan lihat hasil">selesai</button>
         <div class="restart-hint"><span class="desktop-hint">tab + enter&nbsp;&nbsp;untuk ulang</span></div>
       </div>
     </section>
@@ -404,7 +408,7 @@
 
     <section class="panel" id="info-panel">
       <h2>Cara main</h2>
-      <p>Klik area teks (atau tekan tombol apa saja), lalu ketik kata yang muncul secepat dan setepat mungkin. Timer mulai jalan pada ketikan pertamamu.</p>
+      <p>Klik area teks (atau tekan tombol apa saja), lalu ketik kata yang muncul secepat dan setepat mungkin. Timer mulai jalan pada ketikan pertamamu. Pilih <b>bebas</b> kalau mau latihan tanpa batas waktu — timernya menghitung naik, katanya tidak habis, dan tekan <b>selesai</b> kapan pun kamu mau melihat hasil.</p>
       <p><b>WPM</b> adalah jumlah kata per menit — satu kata dihitung 5 karakter yang benar, termasuk spasi. <b>Akurasi</b> mengukur ketepatan setiap ketikan, dan <b>konsistensi</b> mengukur seberapa stabil kecepatanmu selama tes.</p>
       <p>Salah ketik? Tekan <b>Backspace</b> untuk membetulkan, bahkan kembali ke kata sebelumnya yang masih salah. Spasi melompat ke kata berikutnya.</p>
       <p>Mode <b>kata</b> berisi kata acak dari bahasa pilihanmu — klik nama bahasa di atas teks untuk mengganti, ada <b>48 bahasa</b> dari Jawa, Sunda, dan Melayu sampai Inggris, Jepang, Arab, dan Mandarin. Nyalakan <b>tanda baca</b> atau <b>angka</b> untuk tantangan ekstra. Mode <b>kalimat</b> berisi kalimat utuh dengan huruf kapital dan titik.</p>
@@ -575,13 +579,13 @@
     return up!==first ? up+w.slice(first.length) : w;
   }
 
-  function generate(){
+  function makeWords(count){
     var out=[], i, w;
     var lang=currentLang(), list=wordList(lang);
     if(state.mode==="kalimat" && lang.sentences){
       var pool=shuffle(lang.sentences.slice());
-      while(out.length<170){
-        for(i=0;i<pool.length && out.length<170;i++){
+      while(out.length<count){
+        for(i=0;i<pool.length && out.length<count;i++){
           var parts=pool[i].split(" ");
           for(var k=0;k<parts.length;k++) out.push(parts[k]);
         }
@@ -591,7 +595,7 @@
       /* bahasa tanpa daftar kalimat: susun kalimat dari kata umum */
       var period=(lang.punct&&lang.punct[1])||".";
       var prevS="";
-      while(out.length<170){
+      while(out.length<count){
         var len=6+rand(5);
         for(i=0;i<len;i++){
           do { w=list[rand(list.length)]; } while(w===prevS);
@@ -604,7 +608,7 @@
     } else {
       var marks=lang.punct||[",",".","?"];
       var prev="";
-      for(i=0;i<220;i++){
+      for(i=0;i<count;i++){
         if(state.numbers && Math.random()<0.12){
           w=String(rand(900)+10);
           if(Math.random()<0.4) w=String(rand(9000)+100);
@@ -621,8 +625,31 @@
         prev=w; out.push(w);
       }
     }
-    state.words=out;
-    state.typed=out.map(function(){ return ""; });
+    return out;
+  }
+
+  function generate(){
+    state.words=makeWords(state.mode==="kalimat"?170:220);
+    state.typed=state.words.map(function(){ return ""; });
+  }
+
+  /* mode bebas: tambah kata sebelum habis supaya bisa jalan terus */
+  function ensureWords(){
+    if(state.duration!==0) return;
+    if(state.words.length-state.wi>60) return;
+    var more=makeWords(140);
+    var frag=document.createDocumentFragment();
+    more.forEach(function(word){
+      var idx=state.words.length;
+      state.words.push(word);
+      state.typed.push("");
+      var div=document.createElement("div");
+      div.className="word";
+      frag.appendChild(div);
+      wordEls.push(div);
+      fillWord(div,idx);
+    });
+    wordsEl.appendChild(frag);
   }
 
   function renderAll(){
@@ -707,6 +734,15 @@
     }
     return c;
   }
+  function formatClock(sec){
+    sec=Math.max(0,Math.floor(sec));
+    if(sec<60) return String(sec);
+    var m=Math.floor(sec/60), r=sec%60;
+    return m+":"+(r<10?"0":"")+r;
+  }
+  function durationLabel(){
+    return state.duration===0 ? "bebas" : state.duration+" detik";
+  }
   function elapsedMin(){
     if(!state.started) return 0;
     var end=state.finished?state.endAt:Date.now();
@@ -734,14 +770,18 @@
     caretEl.classList.remove("blink");
     state.timerId=setInterval(function(){
       var elapsed=(Date.now()-state.startAt)/1000;
-      var remain=Math.max(0,state.duration-elapsed);
-      timerEl.textContent=Math.ceil(remain);
       var sec=Math.floor(elapsed);
       if(sec>state.lastSample && sec>=1){
         state.lastSample=sec;
         state.samples.push(currentWpm());
       }
       updateLive();
+      if(state.duration===0){
+        timerEl.textContent=formatClock(elapsed);
+        return;
+      }
+      var remain=Math.max(0,state.duration-elapsed);
+      timerEl.textContent=Math.ceil(remain);
       if(remain<=0) finish();
     },100);
   }
@@ -756,6 +796,7 @@
       var prev=state.wi;
       state.wi++;
       fillWord(wordEls[prev],prev);
+      ensureWords();
       if(state.wi>=state.words.length){ finish(); return; }
       moveCaret(); updateLive();
       return;
@@ -796,13 +837,18 @@
   }
 
   function finish(){
-    if(state.finished) return;
+    if(state.finished || !state.started) return;
     state.finished=true;
-    state.endAt=state.startAt+state.duration*1000;
-    if(Date.now()<state.endAt) state.endAt=Date.now(); /* selesai lebih awal */
+    if(state.duration===0){
+      state.endAt=Date.now();
+    } else {
+      state.endAt=state.startAt+state.duration*1000;
+      if(Date.now()<state.endAt) state.endAt=Date.now(); /* selesai lebih awal */
+    }
     clearInterval(state.timerId);
     document.body.classList.remove("typing");
-    timerEl.textContent="0";
+    var elapsedSec=(state.endAt-state.startAt)/1000;
+    timerEl.textContent=state.duration===0?formatClock(elapsedSec):"0";
 
     var wpm=currentWpm(), acc=currentAcc(), cons=consistency(), raw=currentRaw();
     var correct=correctChars(), typedAll=rawChars();
@@ -813,15 +859,16 @@
     $("res-wpm").textContent=wpm;
     $("res-acc").textContent=acc+"%";
     $("res-pb").innerHTML=(isPB&&wpm>0)?'<span class="pb-badge">rekor baru!</span>':"";
-    $("res-type").textContent=currentLang().name.toLowerCase()+" · "+state.mode+" "+state.duration+" detik";
+    $("res-type").textContent=currentLang().name.toLowerCase()+" · "+state.mode+" "+durationLabel();
     $("res-cons").textContent=cons+"%";
     $("res-chars").textContent=correct+"/"+Math.max(0,typedAll-correct);
     $("res-raw").textContent=raw;
-    $("res-time").textContent=state.duration+" dtk";
+    $("res-time").textContent=state.duration===0?formatClock(elapsedSec)+" dtk":state.duration+" dtk";
     drawChart();
 
     state.history.unshift({
-      wpm:wpm, acc:acc, cons:cons, mode:state.mode, duration:state.duration, lang:currentLang().name,
+      wpm:wpm, acc:acc, cons:cons, mode:state.mode, duration:state.duration,
+      elapsed:Math.round(elapsedSec), lang:currentLang().name,
       clock:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})
     });
     renderHistory(); renderBestChip();
@@ -834,6 +881,12 @@
   function drawChart(){
     var svg=$("chart");
     var data=state.samples.slice();
+    if(data.length>300){
+      var step=Math.ceil(data.length/300), slim=[];
+      for(var di=0;di<data.length;di+=step) slim.push(data[di]);
+      if(slim[slim.length-1]!==data[data.length-1]) slim.push(data[data.length-1]);
+      data=slim;
+    }
     if(data.length<2) data=[currentWpm(),currentWpm()];
     var max=Math.max.apply(null,data.concat([10]))*1.15;
     var W=600,H=150,pad=8;
@@ -861,7 +914,7 @@
     list.innerHTML=state.history.map(function(h){
       return '<div class="history-row">'+
         '<span>'+h.clock+'</span>'+
-        '<span>'+(h.lang?h.lang.toLowerCase()+' · ':'')+h.mode+' · '+h.duration+' detik</span>'+
+        '<span>'+(h.lang?h.lang.toLowerCase()+' · ':'')+h.mode+' · '+(h.duration===0?'bebas · '+formatClock(h.elapsed||0)+' dtk':h.duration+' detik')+'</span>'+
         '<span class="h-cons">'+h.cons+'% konsisten</span>'+
         '<span class="h-acc">'+h.acc+'%</span>'+
         '<span class="h-wpm">'+h.wpm+' wpm</span>'+
@@ -873,7 +926,7 @@
     var key=state.lang+"-"+state.mode+"-"+state.duration;
     var chip=$("best-chip");
     if(state.best[key]){
-      chip.innerHTML="terbaik "+currentLang().name.toLowerCase()+" "+state.mode+" "+state.duration+"d · <b>"+state.best[key]+" wpm</b>";
+      chip.innerHTML="terbaik "+currentLang().name.toLowerCase()+" "+state.mode+" "+(state.duration===0?"bebas":state.duration+"d")+" · <b>"+state.best[key]+" wpm</b>";
       chip.classList.add("show");
     } else chip.classList.remove("show");
   }
@@ -884,7 +937,9 @@
     state.correctKeys=0; state.totalKeys=0; state.samples=[]; state.lastSample=0;
     document.body.classList.remove("typing");
     liveStats.classList.remove("show");
-    timerEl.textContent=state.duration;
+    timerEl.textContent=state.duration===0?"0":state.duration;
+    timerEl.setAttribute("aria-label",state.duration===0?"Waktu berjalan":"Sisa waktu");
+    $("finish-btn").classList.toggle("show",state.duration===0);
     liveWpm.textContent="0"; liveAcc.textContent="100%";
     $("results").classList.remove("show");
     $("test-view").style.display="";
@@ -997,6 +1052,10 @@
   bindToggle("toggle-numbers","numbers");
 
   $("restart-btn").addEventListener("click",function(){ reset(true); });
+  $("finish-btn").addEventListener("click",function(){
+    if(state.started && !state.finished) finish();
+    else focusInput();
+  });
   $("res-retry").addEventListener("click",function(){ reset(true); });
   $("res-next").addEventListener("click",function(){ reset(true); });
   $("brand").addEventListener("click",function(e){ e.preventDefault(); reset(true); });
