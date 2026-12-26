@@ -33,6 +33,7 @@
     background:var(--bg); color:var(--text);
     font-family:"Lexend Deca",system-ui,sans-serif;
     min-height:100dvh;
+    overflow-x:clip;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     transition:background .25s ease,color .25s ease;
     -webkit-tap-highlight-color:transparent;
@@ -219,16 +220,20 @@
 
   @media (max-width:640px){
     .page{padding:1rem .9rem 1rem}
-    header{gap:.2rem}
-    .brand{gap:.5rem;min-width:0}
-    .logo{--logo-size:36px}
-    .wordmark .name{font-size:clamp(1rem,5.2vw,1.22rem);white-space:nowrap}
+    /* Header harus muat utuh di layar HP sempit: brand boleh menyusut,
+       tombol ikon lebarnya tetap (px, tidak ikut membesar kalau ukuran
+       font sistem HP diperbesar), jadi ikon tema tidak kepotong tepi kanan. */
+    header{gap:0;width:100%;min-width:0}
+    .brand{gap:.45rem;min-width:0;flex:0 1 auto}
+    .logo{--logo-size:34px}
+    .wordmark{min-width:0}
+    .wordmark .name{font-size:clamp(.95rem,4.7vw,1.15rem);white-space:nowrap}
     .wordmark .tiny{display:none}
-    .spacer{min-width:.2rem}
+    .spacer{min-width:.25rem}
     nav{gap:0;flex:none}
-    .icon-btn{width:2.3rem;height:2.5rem;justify-content:center;padding:0}
-    #theme-btn{width:2.3rem;flex:none}
-    .icon-btn svg{display:block}
+    .icon-btn{width:34px;height:2.5rem;flex:none;justify-content:center;padding:0}
+    #theme-btn{width:34px;flex:none}
+    .icon-btn svg{display:block;width:18px;height:18px}
     .icon-btn .nav-label{display:none}
     .config-sep{display:none}
     .best-chip{display:none!important}
@@ -249,9 +254,10 @@
     .restart-hint{display:none}
   }
   @media (max-width:380px){
-    .logo{--logo-size:32px}
-    .brand{gap:.4rem}
-    .icon-btn,#theme-btn{width:2.15rem}
+    .page{padding-inline:.75rem}
+    .logo{--logo-size:30px}
+    .brand{gap:.35rem}
+    .icon-btn,#theme-btn{width:31px}
   }
   @media (prefers-reduced-motion:reduce){
     .caret{transition:none;animation:none}
