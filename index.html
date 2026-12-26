@@ -96,14 +96,14 @@
   .live-stats.show{opacity:1}
   .live-stats b{color:var(--text);font-weight:500}
   .typing-wrap{position:relative;cursor:text}
-  .typing-viewport{position:relative;overflow:hidden;height:calc(3 * 1.6em);font-size:clamp(1.4rem,3.2vw,2.05rem)}
+  .typing-viewport{position:relative;overflow:hidden;height:calc(3 * 1.7em);font-size:clamp(1.4rem,3.2vw,2.05rem)}
   .words{
     font-family:"Roboto Mono",monospace;font-size:1em;line-height:1.6;
     color:var(--sub);user-select:none;-webkit-user-select:none;
     transition:transform .28s ease,filter .25s ease,opacity .25s ease;
     will-change:transform;
   }
-  .word{display:inline-block;margin-inline-end:.34em;margin-bottom:.1em;position:relative}
+  .word{display:inline-block;margin-inline-end:.34em;margin-bottom:.1em;position:relative;max-width:100%;overflow-wrap:anywhere}
   .word.error-done{box-shadow:inset 0 -2px 0 var(--error)}
   .letter{transition:color .08s ease}
   .letter.correct{color:var(--bright)}
@@ -143,7 +143,7 @@
 
   /* focus mode while typing */
   body.typing header,body.typing .config,body.typing footer,body.typing .lang{opacity:.12}
-  body.typing .config,body.typing .lang{pointer-events:none}
+  body.typing .config,body.typing .lang,body.typing header,body.typing footer{pointer-events:none}
 
   /* ---------- results ---------- */
   .results{display:none}
@@ -157,6 +157,7 @@
   .chart-wrap{min-width:0}
   .chart{width:100%;height:150px;display:block}
   .result-stats{display:flex;flex-wrap:wrap;gap:1.8rem;margin-top:1.2rem}
+  .result-stats .stat{min-width:0;overflow-wrap:anywhere}
   .result-stats .stat .label{font-family:"Roboto Mono",monospace;font-size:.8rem;color:var(--sub)}
   .result-stats .stat .value{font-size:1.35rem;font-weight:500;color:var(--bright);margin-top:.15rem}
   .result-actions{display:flex;gap:.8rem;justify-content:center;margin-top:2.6rem}
@@ -195,7 +196,7 @@
   #lang-search{font-family:"Roboto Mono",monospace;font-size:.95rem;color:var(--bright);background:var(--bg);border:1px solid var(--line);border-radius:.65rem;padding:.7rem .9rem;width:100%;outline:none}
   #lang-search:focus{border-color:var(--accent)}
   #lang-search::placeholder{color:var(--sub)}
-  .lang-list{overflow-y:auto;margin-top:1rem;padding-right:.2rem;overscroll-behavior:contain}
+  .lang-list{min-height:0;overflow-y:auto;margin-top:1rem;padding-right:.2rem;overscroll-behavior:contain}
   .lang-group-label{font-family:"Roboto Mono",monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:1rem 0 .45rem}
   .lang-group-label:first-child{margin-top:0}
   .lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
@@ -218,6 +219,9 @@
   .foot-row{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;justify-content:space-between;margin-top:1.6rem;font-family:"Roboto Mono",monospace;font-size:.78rem;color:var(--sub)}
   .foot-row .theme-name{color:var(--sub-soft)}
 
+  @media (max-width:980px){
+    .best-chip{display:none!important} /* chip rekor bikin header overflow di tablet */
+  }
   @media (max-width:640px){
     .page{padding:1rem .9rem 1rem}
     /* Header harus muat utuh di layar HP sempit: brand boleh menyusut,
@@ -559,12 +563,17 @@
     {id:"latin",code:"la",name:"Latin",native:"Latina",group:"dunia",words:"ego tu ille illa nos vos illi hoc illud qui et aut sed quia si quando iam non adhuc erit potest debet vult est etiam tantum iterum valde magis maxime multum parum omnia quisque alius idem novus vetus magnus parvus longus brevis altus humilis celer tardus facilis difficilis rectus falsus bonus malus felix tristis iratus territus fortis debilis sanus aegrotus esuriens sitiens domus schola officium forum via urbs vicus mons flumen mare litus silva ager hortus pons statio taberna edere bibere dormire expergisci sedere stare ambulare currere legere scribere audire videre loqui laborare ludere discere adiuvare emere vendere aperire claudere capere dare portare quaerere invenire facere uti temptare incipere finire venire ire redire mane meridies vesper nox dies hodie cras heri hebdomada mensis annus tempus hora minuta secunda nunc postea ante semper saepe interdum numquam persona puer mater pater amicus magister medicus agricola piscator mercator discipulus familia vicinus frater soror avia avus liber mensa sella porta fenestra lux birota currus tramen navis aeroplanum telephonum computatrum sacculus calceus vestis bracae petasus oryza panis coffea thea lac saccharum sal piper cepa pullus piscis caro holus fructus malum mango banana aurantium pepon ruber caeruleus viridis flavus niger albus fuscus purpureus clarus obscurus mundus sordidus ordinatus calidus frigidus tepidus madidus siccus amor affectus desiderium spes somnium conatus patientia honestus industrius fortitudo fiducia superbia gratitudo felicitas pax lingua cultura musica cantus saltatio fabula poema pellicula ludus pila natura caelum terra sol luna stella nubes pluvia ventus tonitrus arcus unda arena lapis aqua ignis aer pecunia pretium vilis carus gratuitus deminutio emptio parsimonia negotium commercium lucrum damnum capitale cliens productum cogitare sentire scire cognoscere meminisse oblivisci intellegere rogare respondere dubium certus certe fortasse post supra infra sinistra dextra intus extra inter prope longe medium finis initium primus secundus tertius ultimus"}
   ];
 
+  var store={
+    get:function(k){ try{ return localStorage.getItem("ketikajadulu-"+k); }catch(e){ return null; } },
+    set:function(k,v){ try{ localStorage.setItem("ketikajadulu-"+k,v); }catch(e){} }
+  };
+
   var state = {
     mode:"kata", duration:30, punct:false, numbers:false, lang:"indonesia",
     words:[], typed:[], wi:0,
     started:false, finished:false, startAt:0, timerId:null,
     correctKeys:0, totalKeys:0, samples:[], lastSample:0,
-    history:[], best:{}
+    history:[], best:(function(){ try{ return JSON.parse(store.get("best"))||{}; }catch(e){ return {}; } })()
   };
 
   var $ = function(id){ return document.getElementById(id); };
@@ -649,9 +658,9 @@
     state.typed=state.words.map(function(){ return ""; });
   }
 
-  /* mode latihan: tambah kata sebelum habis supaya bisa jalan terus */
+  /* tambah kata sebelum habis: latihan jalan terus, mode berwaktu
+     tidak selesai lebih awal gara-gara kata habis (pengetik cepat) */
   function ensureWords(){
-    if(state.duration!==0) return;
     if(state.words.length-state.wi>60) return;
     var more=makeWords(140);
     var frag=document.createDocumentFragment();
@@ -708,7 +717,7 @@
 
   function lineHeightPx(){
     var fs=parseFloat(getComputedStyle(viewportEl).fontSize);
-    return fs*1.6;
+    return fs*1.7; /* line-height 1.6 + margin-bottom kata .1em */
   }
 
   function moveCaret(){
@@ -738,7 +747,7 @@
       var target=Array.from(state.words[i]), typed=Array.from(state.typed[i]);
       var n=Math.min(target.length,typed.length);
       for(var j=0;j<n;j++) if(typed[j]===target[j]) c++;
-      if(i<state.wi && typed===target) c++; /* spasi yang benar */
+      if(i<state.wi && state.typed[i]===state.words[i]) c++; /* spasi yang benar */
     }
     return c;
   }
@@ -870,7 +879,7 @@
     var correct=correctChars(), typedAll=rawChars();
     var key=state.lang+"-"+state.mode+"-"+state.duration;
     var isPB = !state.best[key] || wpm>state.best[key];
-    if(isPB && wpm>0) state.best[key]=wpm;
+    if(isPB && wpm>0){ state.best[key]=wpm; store.set("best",JSON.stringify(state.best)); }
 
     $("res-wpm").textContent=wpm;
     $("res-acc").textContent=acc+"%";
@@ -970,6 +979,7 @@
     hasFocused=true;
     wrapEl.classList.remove("unfocused");
     inputEl.value="";
+    lastInputValue=""; /* nilai lama sesi sebelumnya jangan dianggap ketikan */
     try{ inputEl.focus({preventScroll:true}); }catch(e){ inputEl.focus(); }
   }
 
@@ -981,9 +991,14 @@
     if(inputType==="deleteContentBackward" || val.length<lastInputValue.length){
       var diff=Array.from(lastInputValue).length-Array.from(val).length;
       for(var i=0;i<Math.max(1,diff);i++) handleBackspace();
-    } else if(val.length>lastInputValue.length){
-      var added=val.slice(lastInputValue.length);
-      Array.from(added).forEach(function(ch){ handleChar(ch); });
+    } else if(val!==lastInputValue){
+      /* ketikan biasa menambah di ujung; autocorrect/swipe keyboard HP
+         bisa menulis ulang nilai (panjang sama/berubah) — proses selisih
+         setelah awalan yang sama supaya tidak ada huruf yang hilang */
+      var a=Array.from(lastInputValue), b=Array.from(val), p=0;
+      while(p<a.length && p<b.length && a[p]===b[p]) p++;
+      for(var j=p;j<a.length;j++) handleBackspace();
+      b.slice(p).forEach(function(ch){ handleChar(ch); });
     }
     /* jaga nilai tetap pendek supaya keyboard mobile tidak mengoreksi */
     if(val.length>24){ inputEl.value=val.slice(-8); }
@@ -1099,7 +1114,10 @@
     document.body.classList.remove("modal-open");
     if(activePopupBtn){
       activePopupBtn.setAttribute("aria-expanded","false");
-      activePopupBtn.focus();
+      /* fokus ke area ketik supaya spasi tidak membuka popup lagi;
+         di layar hasil, kembali ke tombol nav */
+      if($("results").classList.contains("show")) activePopupBtn.focus();
+      else focusInput();
       activePopupBtn=null;
     }
   }
@@ -1195,7 +1213,12 @@
     html.setAttribute("data-theme",light?"light":"dark");
     $("theme-icon").innerHTML=light?moonIcon:sunIcon;
     $("theme-name").textContent="tema: "+(light?"terang":"gelap");
+    store.set("theme",light?"light":"dark");
     requestAnimationFrame(moveCaret);
+    /* kembalikan fokus ke area ketik: kalau fokus tetap di tombol tema,
+       spasi berikutnya malah mengganti tema lagi, bukan pindah kata */
+    if($("results").classList.contains("show")) $("theme-btn").blur();
+    else focusInput();
   });
 
   var resizeT;
@@ -1204,6 +1227,12 @@
     resizeT=setTimeout(moveCaret,60);
   });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ moveCaret(); });
+
+  if(store.get("theme")==="light"){
+    document.documentElement.setAttribute("data-theme","light");
+    $("theme-icon").innerHTML=moonIcon;
+    $("theme-name").textContent="tema: terang";
+  }
 
   reset(false);
 })();
