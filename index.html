@@ -351,7 +351,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 3 7.5 18 2.2-7.3L21 11.5 4 3Z"/></svg>
           klik di sini atau tekan tombol apa saja untuk fokus
         </div>
-        <input id="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Ketik di sini">
+        <input id="hidden-input" type="text" name="typing-test-input" autocomplete="new-password" autocorrect="off" autocapitalize="none" spellcheck="false" data-gramm="false" data-ms-editor="false" aria-label="Ketik di sini">
       </div>
       <div class="restart-row">
         <button class="restart-btn" id="restart-btn" aria-label="Ulangi tes" title="Ulangi tes">
@@ -1004,9 +1004,10 @@
 
   function bindPanel(btnId,panelId){
     $(btnId).addEventListener("click",function(){
-      var panel=$(panelId), open=panel.classList.toggle("show");
-      $(btnId).setAttribute("aria-expanded",open);
-      if(open) panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+      var panel=$(panelId);
+      panel.classList.add("show");
+      $(btnId).setAttribute("aria-expanded","true");
+      panel.scrollIntoView({behavior:"smooth",block:"start"});
     });
   }
   bindPanel("nav-history","history-panel");
