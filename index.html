@@ -305,6 +305,55 @@
     .brand{gap:.35rem}
     .icon-btn,#theme-btn{width:31px}
   }
+
+  /* ---------- pemilih mode: ngetik / refleks ---------- */
+  .mode-switch{display:flex;justify-content:center;gap:.35rem;margin:2rem auto 0;background:var(--sub-alt);border-radius:999px;padding:.35rem;width:fit-content;max-width:100%;transition:background .25s ease}
+  .mode-switch button{font-family:"Roboto Mono",monospace;font-size:.92rem;color:var(--sub);padding:.55rem 1.5rem;border-radius:999px;min-height:2.7rem;transition:color .15s ease,background .15s ease}
+  .mode-switch button:hover{color:var(--bright)}
+  .mode-switch button.active{color:var(--bg);background:var(--accent);font-weight:700}
+  body.typing .mode-switch{opacity:.12;pointer-events:none}
+  body.reflex-mode .config,body.reflex-mode #test-view,body.reflex-mode #results{display:none!important}
+  #reflex-view{display:none}
+  body.reflex-mode #reflex-view{display:block;animation:rise .35s ease}
+  .reflex-head{text-align:center;margin-bottom:1.6rem}
+  .reflex-head h1{margin:0;font-size:1.7rem;font-weight:600;color:var(--bright);letter-spacing:-.01em}
+  .reflex-head p{margin:.45rem auto 0;max-width:34rem;color:var(--sub-soft);font-size:.95rem;line-height:1.6}
+  .reflex-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-bottom:1.3rem}
+  .reflex-tabs button{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub);background:var(--sub-alt);padding:.55rem 1.1rem;border-radius:.65rem;min-height:2.6rem;transition:color .15s ease,background .15s ease}
+  .reflex-tabs button:hover{color:var(--bright)}
+  .reflex-tabs button.active{color:var(--accent);background:var(--accent-dim);font-weight:700}
+  .reflex-panel{display:none}
+  .reflex-panel.active{display:block}
+  .reflex-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1.4rem;font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub);margin-bottom:.9rem;min-height:2.4rem}
+  .reflex-bar b{color:var(--bright);font-weight:700}
+  .reflex-bar .best b{color:var(--accent)}
+  .reflex-dur{display:inline-flex;gap:.2rem;background:var(--sub-alt);border-radius:.55rem;padding:.2rem}
+  .reflex-dur button{font-family:"Roboto Mono",monospace;font-size:.8rem;color:var(--sub);padding:.3rem .7rem;border-radius:.4rem;min-height:2rem}
+  .reflex-dur button.active{color:var(--accent);background:var(--bg);font-weight:700}
+  .arena{position:relative;border:1px solid var(--line);border-radius:1rem;background:var(--sub-alt);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;transition:background .12s ease}
+  .arena .arena-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;pointer-events:none}
+  .arena .arena-big{font-size:2.1rem;font-weight:600;color:var(--bright);line-height:1.15}
+  .arena .arena-small{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub-soft);line-height:1.55;max-width:26rem}
+  #reaction-arena{height:min(52dvh,420px);min-height:280px}
+  #reaction-arena.waiting{background:var(--error)}
+  #reaction-arena.waiting .arena-big,#reaction-arena.waiting .arena-small{color:#fff}
+  #reaction-arena.ready{background:var(--accent)}
+  #reaction-arena.ready .arena-big,#reaction-arena.ready .arena-small{color:var(--bg)}
+  #aim-arena{height:min(58dvh,480px);min-height:320px;cursor:crosshair;touch-action:none}
+  .aim-target{position:absolute;width:64px;height:64px;border-radius:50%;background:var(--accent);border:3px solid var(--bright);box-shadow:0 6px 22px rgba(0,0,0,.35);transform:translate(-50%,-50%);cursor:pointer;padding:0;min-height:0;animation:target-in .12s ease}
+  .aim-target::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--bg)}
+  @keyframes target-in{from{scale:.55;opacity:.4}to{scale:1;opacity:1}}
+  #cps-arena{height:min(52dvh,420px);min-height:280px}
+  #cps-arena:active{background:var(--accent-dim)}
+  .reflex-result{text-align:center;font-family:"Roboto Mono",monospace;font-size:.9rem;color:var(--sub-soft);margin-top:1rem;min-height:1.5rem;line-height:1.6}
+  .reflex-result b{color:var(--accent)}
+  @media (max-width:640px){
+    .mode-switch{margin-top:1.3rem}
+    .mode-switch button{padding:.5rem 1.15rem;font-size:.86rem}
+    .reflex-head h1{font-size:1.4rem}
+    .arena .arena-big{font-size:1.65rem}
+    .aim-target{width:58px;height:58px}
+  }
   @media (prefers-reduced-motion:reduce){
     .caret{transition:none;animation:none}
     .words{transition:none}
@@ -341,6 +390,12 @@
       <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
   </header>
+
+
+  <div class="mode-switch" role="group" aria-label="Pilih latihan">
+    <button id="switch-ngetik" class="active" aria-pressed="true">ngetik</button>
+    <button id="switch-refleks" aria-pressed="false">refleks / aim</button>
+  </div>
 
   <div class="config" role="group" aria-label="Pengaturan tes">
     <div class="group" id="group-toggles">
@@ -444,6 +499,73 @@
         </button>
       </div>
     </section>
+
+    <section id="reflex-view" aria-label="Latihan refleks dan aim">
+      <div class="reflex-head">
+        <h1>latihan refleks &amp; aim</h1>
+        <p>Buat pro player dan calon pro player: latih kecepatan reaksi, ketepatan aim, dan klik secepat mungkin. Rekormu tersimpan di browser ini.</p>
+      </div>
+      <div class="reflex-tabs" role="group" aria-label="Pilih latihan refleks">
+        <button data-reflex-tab="reaction" class="active" aria-pressed="true">tes reaksi</button>
+        <button data-reflex-tab="aim" aria-pressed="false">aim target</button>
+        <button data-reflex-tab="cps" aria-pressed="false">klik cepat (CPS)</button>
+      </div>
+
+      <div class="reflex-panel active" id="panel-reaction">
+        <div class="reflex-bar">
+          <span>terakhir <b id="reaction-last">—</b></span>
+          <span>rata-rata <b id="reaction-avg">—</b></span>
+          <span class="best">rekor <b id="reaction-best">—</b></span>
+        </div>
+        <div class="arena" id="reaction-arena" role="button" tabindex="0" aria-label="Area tes reaksi. Klik untuk mulai, lalu klik secepatnya saat warna berubah hijau.">
+          <div class="arena-msg">
+            <div class="arena-big" id="reaction-big">klik untuk mulai</div>
+            <div class="arena-small" id="reaction-small">tunggu sampai layarnya berubah hijau, lalu klik secepat mungkin. jangan klik duluan.</div>
+          </div>
+        </div>
+        <div class="reflex-result" id="reaction-result"></div>
+      </div>
+
+      <div class="reflex-panel" id="panel-aim">
+        <div class="reflex-bar">
+          <span class="reflex-dur" role="group" aria-label="Durasi aim">
+            <button data-aim-dur="15">15 dtk</button>
+            <button data-aim-dur="30" class="active">30 dtk</button>
+            <button data-aim-dur="60">60 dtk</button>
+          </span>
+          <span>waktu <b id="aim-time">30</b></span>
+          <span>kena <b id="aim-hits">0</b></span>
+          <span>akurasi <b id="aim-acc">—</b></span>
+          <span class="best">rekor <b id="aim-best">—</b></span>
+        </div>
+        <div class="arena" id="aim-arena" aria-label="Area aim target. Klik target lingkaran yang muncul.">
+          <div class="arena-msg" id="aim-msg">
+            <div class="arena-big">klik untuk mulai</div>
+            <div class="arena-small">target lingkaran muncul acak. klik sebanyak mungkin sebelum waktunya habis.</div>
+          </div>
+        </div>
+        <div class="reflex-result" id="aim-result"></div>
+      </div>
+
+      <div class="reflex-panel" id="panel-cps">
+        <div class="reflex-bar">
+          <span class="reflex-dur" role="group" aria-label="Durasi CPS">
+            <button data-cps-dur="5" class="active">5 dtk</button>
+            <button data-cps-dur="10">10 dtk</button>
+          </span>
+          <span>waktu <b id="cps-time">5</b></span>
+          <span>klik <b id="cps-count">0</b></span>
+          <span class="best">rekor <b id="cps-best">—</b></span>
+        </div>
+        <div class="arena" id="cps-arena" role="button" tabindex="0" aria-label="Area tes klik cepat. Klik sebanyak mungkin di sini.">
+          <div class="arena-msg">
+            <div class="arena-big" id="cps-big">klik untuk mulai</div>
+            <div class="arena-small" id="cps-small">klik pertama memulai timer. sesudah itu klik terus secepat yang kamu bisa.</div>
+          </div>
+        </div>
+        <div class="reflex-result" id="cps-result"></div>
+      </div>
+    </section>
   </main>
 
   <div class="modal-backdrop" id="history-modal" hidden>
@@ -474,6 +596,7 @@
         <p>Salah ketik? Tekan <b>Backspace</b> untuk membetulkan, bahkan kembali ke kata sebelumnya yang masih salah. Spasi melompat ke kata berikutnya.</p>
         <p>Mode <b>kata</b> berisi kata acak dari bahasa pilihanmu — klik nama bahasa di atas teks untuk mengganti, ada <b>48 bahasa</b> dari Jawa, Sunda, dan Melayu sampai Inggris, Jepang, Arab, dan Mandarin. Nyalakan <b>tanda baca</b> atau <b>angka</b> untuk tantangan ekstra. Mode <b>kalimat</b> berisi kalimat utuh dengan huruf kapital dan titik.</p>
         <p>Bahasa Jepang memakai <b>romaji</b> dan Mandarin memakai <b>pinyin</b> supaya bisa diketik dengan keyboard biasa. Bahasa beraksara lain — Arab, Ibrani, Persia, Urdu, Korea, Rusia, Hindi, Thailand, dan lainnya — mengikuti layout keyboard bahasa tersebut.</p>
+        <p>Selain mengetik, ada mode <b>refleks / aim</b> di tombol atas: tes reaksi, aim target, dan klik cepat (CPS) buat melatih kecepatan tangan. Rekor tiap latihan tersimpan di browser ini.</p>
         <p>Pilihan bahasa dan daftar kata umum ini terinspirasi dari <b>Monkeytype</b>, proyek open source berlisensi GPL-3.0.</p>
       </div>
     </div>
@@ -1071,6 +1194,7 @@
       if(e.key==="Escape"){ e.preventDefault(); if(activePopup) closePopup(); else closeLangModal(); }
       return; /* biarkan mengetik di kotak pencarian bahasa */
     }
+    if(document.body.classList.contains("reflex-mode")) return;
     if(e.key==="Tab"){
       e.preventDefault();
       var target=$("results").classList.contains("show")?$("res-next"):$("restart-btn");
@@ -1131,8 +1255,8 @@
   });
   $("res-retry").addEventListener("click",function(){ reset(true); });
   $("res-next").addEventListener("click",function(){ reset(true); });
-  $("brand").addEventListener("click",function(e){ e.preventDefault(); reset(true); });
-  $("nav-test").addEventListener("click",function(){ reset(true); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("brand").addEventListener("click",function(e){ e.preventDefault(); setMainMode("ngetik"); reset(true); });
+  $("nav-test").addEventListener("click",function(){ setMainMode("ngetik"); reset(true); window.scrollTo({top:0,behavior:"smooth"}); });
 
   /* popup riwayat skor & cara main: klik nav membuka, klik area di luar
      popup, tombol tutup, atau Esc menutupnya */
@@ -1158,7 +1282,7 @@
       activePopupBtn.setAttribute("aria-expanded","false");
       /* fokus ke area ketik supaya spasi tidak membuka popup lagi;
          di layar hasil, kembali ke tombol nav */
-      if($("results").classList.contains("show")) activePopupBtn.focus();
+      if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")) activePopupBtn.focus();
       else focusInput();
       activePopupBtn=null;
     }
@@ -1259,7 +1383,7 @@
     requestAnimationFrame(moveCaret);
     /* kembalikan fokus ke area ketik: kalau fokus tetap di tombol tema,
        spasi berikutnya malah mengganti tema lagi, bukan pindah kata */
-    if($("results").classList.contains("show")) $("theme-btn").blur();
+    if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")) $("theme-btn").blur();
     else focusInput();
   });
 
@@ -1275,6 +1399,232 @@
     $("theme-icon").innerHTML=moonIcon;
     $("theme-name").textContent="tema: terang";
   }
+
+
+  /* ---------- mode refleks / aim ---------- */
+  var reflexTimers=[];
+  function later(fn,ms){ var id=setTimeout(fn,ms); reflexTimers.push(id); return id; }
+  function stopReflexTimers(){ reflexTimers.forEach(clearTimeout); reflexTimers=[]; }
+  function fmtMs(v){ return v==null?"—":Math.round(v)+" ms"; }
+  function loadNum(key){ var v=parseFloat(store.get(key)); return isNaN(v)?null:v; }
+
+  function setMainMode(which){
+    var reflex=which==="refleks";
+    document.body.classList.toggle("reflex-mode",reflex);
+    $("switch-ngetik").classList.toggle("active",!reflex);
+    $("switch-ngetik").setAttribute("aria-pressed",!reflex);
+    $("switch-refleks").classList.toggle("active",reflex);
+    $("switch-refleks").setAttribute("aria-pressed",reflex);
+    $("nav-test").style.color=reflex?"":"var(--accent)";
+    if(reflex){ inputEl.blur(); wrapEl.classList.remove("unfocused"); }
+    else { stopReflexTimers(); resetReflexPanels(); }
+  }
+  $("switch-ngetik").addEventListener("click",function(){
+    setMainMode("ngetik");
+    reset(window.matchMedia("(pointer:fine)").matches);
+  });
+  $("switch-refleks").addEventListener("click",function(){
+    setMainMode("refleks");
+    renderReflexBests();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.querySelectorAll("[data-reflex-tab]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      stopReflexTimers(); resetReflexPanels();
+      document.querySelectorAll("[data-reflex-tab]").forEach(function(b){
+        b.classList.toggle("active",b===btn);
+        b.setAttribute("aria-pressed",b===btn);
+      });
+      ["reaction","aim","cps"].forEach(function(name){
+        $("panel-"+name).classList.toggle("active",name===btn.getAttribute("data-reflex-tab"));
+      });
+      renderReflexBests();
+    });
+  });
+
+  /* --- tes reaksi --- */
+  var reaction={phase:"idle",timeout:null,shownAt:0,results:[]};
+  function reactionMsg(big,small){ $("reaction-big").textContent=big; $("reaction-small").textContent=small; }
+  function renderReactionStats(){
+    var r=reaction.results;
+    $("reaction-last").textContent=r.length?fmtMs(r[r.length-1]):"—";
+    $("reaction-avg").textContent=r.length?fmtMs(r.reduce(function(a,b){return a+b;},0)/r.length):"—";
+    $("reaction-best").textContent=fmtMs(loadNum("reflex-reaction-best"));
+  }
+  function reactionReset(){
+    clearTimeout(reaction.timeout); reaction.phase="idle";
+    $("reaction-arena").className="arena";
+    reactionMsg("klik untuk mulai","tunggu sampai layarnya berubah hijau, lalu klik secepat mungkin. jangan klik duluan.");
+  }
+  function reactionPress(){
+    var arena=$("reaction-arena");
+    if(reaction.phase==="idle"||reaction.phase==="done"||reaction.phase==="early"){
+      reaction.phase="waiting";
+      arena.className="arena waiting";
+      reactionMsg("tunggu hijau…","jangan klik dulu.");
+      $("reaction-result").textContent="";
+      reaction.timeout=later(function(){
+        reaction.phase="ready";
+        arena.className="arena ready";
+        reactionMsg("klik!","");
+        reaction.shownAt=performance.now();
+      },1200+Math.random()*2800);
+    } else if(reaction.phase==="waiting"){
+      clearTimeout(reaction.timeout);
+      reaction.phase="early";
+      arena.className="arena";
+      reactionMsg("terlalu cepat","klik lagi untuk coba ulang.");
+    } else if(reaction.phase==="ready"){
+      var ms=performance.now()-reaction.shownAt;
+      reaction.phase="done";
+      arena.className="arena";
+      reaction.results.push(ms);
+      if(reaction.results.length>10) reaction.results.shift();
+      var best=loadNum("reflex-reaction-best"), isBest=false;
+      if(best==null||ms<best){ store.set("reflex-reaction-best",String(Math.round(ms))); isBest=true; }
+      reactionMsg(fmtMs(ms),"klik untuk coba lagi.");
+      var avg=reaction.results.reduce(function(a,b){return a+b;},0)/reaction.results.length;
+      $("reaction-result").innerHTML="rata-rata "+reaction.results.length+" percobaan terakhir: <b>"+fmtMs(avg)+"</b>"+(isBest?" · rekor baru!":"");
+      renderReactionStats();
+    }
+  }
+  $("reaction-arena").addEventListener("pointerdown",function(e){ e.preventDefault(); reactionPress(); });
+
+  /* --- aim target --- */
+  var aim={dur:30,running:false,hits:0,shots:0,endsAt:0,interval:null,targetAt:0,hitTimes:[]};
+  function aimBestKey(){ return "reflex-aim-best-"+aim.dur; }
+  function renderAimStats(left){
+    $("aim-time").textContent=left==null?aim.dur:left;
+    $("aim-hits").textContent=aim.hits;
+    $("aim-acc").textContent=aim.shots?Math.round(aim.hits/aim.shots*100)+"%":"—";
+    var best=loadNum(aimBestKey());
+    $("aim-best").textContent=best==null?"—":best+" target";
+  }
+  function aimSpawn(){
+    var arena=$("aim-arena"), old=arena.querySelector(".aim-target");
+    if(old) old.remove();
+    var t=document.createElement("button");
+    t.className="aim-target"; t.type="button"; t.setAttribute("aria-label","Target");
+    var pad=42;
+    t.style.left=(pad+Math.random()*Math.max(10,arena.clientWidth-pad*2))+"px";
+    t.style.top=(pad+Math.random()*Math.max(10,arena.clientHeight-pad*2))+"px";
+    t.addEventListener("pointerdown",function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(!aim.running) return;
+      aim.hits++; aim.shots++;
+      aim.hitTimes.push(performance.now()-aim.targetAt);
+      renderAimStats(Math.max(0,Math.ceil((aim.endsAt-performance.now())/1000)));
+      aimSpawn();
+    });
+    arena.appendChild(t);
+    aim.targetAt=performance.now();
+  }
+  function aimReset(){
+    aim.running=false; aim.hits=0; aim.shots=0; aim.hitTimes=[];
+    clearInterval(aim.interval);
+    var old=$("aim-arena").querySelector(".aim-target"); if(old) old.remove();
+    $("aim-msg").style.display="";
+    renderAimStats();
+  }
+  function aimFinish(){
+    aim.running=false; clearInterval(aim.interval);
+    var old=$("aim-arena").querySelector(".aim-target"); if(old) old.remove();
+    $("aim-msg").style.display="";
+    $("aim-msg").querySelector(".arena-big").textContent=aim.hits+" target kena";
+    $("aim-msg").querySelector(".arena-small").textContent="klik untuk main lagi.";
+    var best=loadNum(aimBestKey()), isBest=false;
+    if(best==null||aim.hits>best){ store.set(aimBestKey(),String(aim.hits)); isBest=true; }
+    var acc=aim.shots?Math.round(aim.hits/aim.shots*100):0;
+    var avg=aim.hitTimes.length?Math.round(aim.hitTimes.reduce(function(a,b){return a+b;},0)/aim.hitTimes.length):0;
+    $("aim-result").innerHTML="akurasi <b>"+acc+"%</b> · rata-rata <b>"+avg+" ms</b> per target"+(isBest?" · rekor baru!":"");
+    renderAimStats(0);
+  }
+  function aimStart(){
+    aim.hits=0; aim.shots=0; aim.hitTimes=[]; aim.running=true;
+    $("aim-msg").style.display="none";
+    $("aim-result").textContent="";
+    aim.endsAt=performance.now()+aim.dur*1000;
+    renderAimStats(aim.dur);
+    aimSpawn();
+    clearInterval(aim.interval);
+    aim.interval=setInterval(function(){
+      var left=Math.ceil((aim.endsAt-performance.now())/1000);
+      if(left<=0){ aimFinish(); } else renderAimStats(left);
+    },200);
+    reflexTimers.push(aim.interval);
+  }
+  $("aim-arena").addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(!aim.running){ aimStart(); return; }
+    aim.shots++; /* klik meleset */
+    renderAimStats(Math.max(0,Math.ceil((aim.endsAt-performance.now())/1000)));
+  });
+  document.querySelectorAll("[data-aim-dur]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      aim.dur=parseInt(btn.getAttribute("data-aim-dur"),10);
+      document.querySelectorAll("[data-aim-dur]").forEach(function(b){ b.classList.toggle("active",b===btn); });
+      stopReflexTimers(); aimReset();
+      $("aim-msg").querySelector(".arena-big").textContent="klik untuk mulai";
+      $("aim-msg").querySelector(".arena-small").textContent="target lingkaran muncul acak. klik sebanyak mungkin sebelum waktunya habis.";
+      $("aim-result").textContent="";
+    });
+  });
+
+  /* --- CPS --- */
+  var cps={dur:5,running:false,count:0,endsAt:0,interval:null};
+  function cpsBestKey(){ return "reflex-cps-best-"+cps.dur; }
+  function renderCpsStats(left){
+    $("cps-time").textContent=left==null?cps.dur:left;
+    $("cps-count").textContent=cps.count;
+    var best=loadNum(cpsBestKey());
+    $("cps-best").textContent=best==null?"—":best.toFixed(1)+" klik/dtk";
+  }
+  function cpsReset(){
+    cps.running=false; cps.count=0; clearInterval(cps.interval);
+    $("cps-big").textContent="klik untuk mulai";
+    $("cps-small").textContent="klik pertama memulai timer. sesudah itu klik terus secepat yang kamu bisa.";
+    renderCpsStats();
+  }
+  function cpsFinish(){
+    cps.running=false; clearInterval(cps.interval);
+    var rate=cps.count/cps.dur;
+    var best=loadNum(cpsBestKey()), isBest=false;
+    if(best==null||rate>best){ store.set(cpsBestKey(),String(rate)); isBest=true; }
+    $("cps-big").textContent=rate.toFixed(1)+" klik/detik";
+    $("cps-small").textContent=cps.count+" klik dalam "+cps.dur+" detik. klik untuk coba lagi.";
+    $("cps-result").innerHTML=isBest?"<b>rekor baru!</b>":"rekor: <b>"+Math.max(best||0,rate).toFixed(1)+" klik/detik</b>";
+    renderCpsStats(0);
+  }
+  $("cps-arena").addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    if(!cps.running){
+      cps.running=true; cps.count=1;
+      $("cps-result").textContent="";
+      $("cps-small").textContent="klik terus!";
+      cps.endsAt=performance.now()+cps.dur*1000;
+      clearInterval(cps.interval);
+      cps.interval=setInterval(function(){
+        var left=(cps.endsAt-performance.now())/1000;
+        if(left<=0){ cpsFinish(); } else renderCpsStats(left.toFixed(1));
+      },100);
+      reflexTimers.push(cps.interval);
+    } else {
+      cps.count++;
+    }
+    $("cps-big").textContent=cps.count;
+    $("cps-count").textContent=cps.count;
+  });
+  document.querySelectorAll("[data-cps-dur]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      cps.dur=parseInt(btn.getAttribute("data-cps-dur"),10);
+      document.querySelectorAll("[data-cps-dur]").forEach(function(b){ b.classList.toggle("active",b===btn); });
+      stopReflexTimers(); cpsReset(); $("cps-result").textContent="";
+    });
+  });
+
+  function resetReflexPanels(){ reactionReset(); aimReset(); cpsReset(); }
+  function renderReflexBests(){ renderReactionStats(); renderAimStats(); renderCpsStats(); }
+  renderReflexBests();
 
   reset(false);
 })();
