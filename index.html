@@ -180,8 +180,8 @@
   .restart-btn:hover{color:var(--bright)}
   .restart-btn:active{transform:rotate(-140deg)}
   .restart-btn svg{width:1.25rem;height:1.25rem}
-  .finish-btn{display:none;margin-top:.6rem}
-  .finish-btn.show{display:inline-flex}
+  .finish-btn{display:none!important;margin-top:.6rem}
+  .finish-btn.show{display:inline-flex!important}
 
   /* focus mode while typing */
   body.typing header,body.typing .config,body.typing footer,body.typing .lang{opacity:.12}
@@ -306,62 +306,144 @@
     .icon-btn,#theme-btn{width:31px}
   }
 
-  /* ---------- pemilih mode: ngetik / refleks ---------- */
-  .mode-switch{display:flex;justify-content:center;gap:.35rem;margin:2rem auto 0;background:var(--sub-alt);border-radius:999px;padding:.35rem;width:fit-content;max-width:100%;transition:background .25s ease}
-  .mode-switch button{font-family:"Roboto Mono",monospace;font-size:.92rem;color:var(--sub);padding:.55rem 1.5rem;border-radius:999px;min-height:2.7rem;transition:color .15s ease,background .15s ease}
-  .mode-switch button:hover{color:var(--bright)}
-  .mode-switch button.active{color:var(--bg);background:var(--accent);font-weight:700}
-  body.typing .mode-switch{opacity:.12;pointer-events:none}
-  body.reflex-mode .config,body.reflex-mode #test-view,body.reflex-mode #results{display:none!important}
-  #reflex-view{display:none}
-  body.reflex-mode #reflex-view{display:block;animation:rise .35s ease}
-  .reflex-head{text-align:center;margin-bottom:1.6rem}
-  .reflex-head h1{margin:0;font-size:1.7rem;font-weight:600;color:var(--bright);letter-spacing:-.01em}
-  .reflex-head p{margin:.45rem auto 0;max-width:34rem;color:var(--sub-soft);font-size:.95rem;line-height:1.6}
-  .reflex-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-bottom:1.3rem}
-  .reflex-tabs button{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub);background:var(--sub-alt);padding:.55rem 1.1rem;border-radius:.65rem;min-height:2.6rem;transition:color .15s ease,background .15s ease}
-  .reflex-tabs button:hover{color:var(--bright)}
-  .reflex-tabs button.active{color:var(--accent);background:var(--accent-dim);font-weight:700}
+  /* ---------- layar pilihan awal & tombol kembali ---------- */
+  body.home-mode .config,body.home-mode #test-view,body.home-mode #results,body.home-mode #reflex-view,body.home-mode .back-row{display:none!important}
+  body.reflex-mode .config,body.reflex-mode #test-view,body.reflex-mode #results,body.reflex-mode #home-view{display:none!important}
+  body:not(.home-mode):not(.reflex-mode) #home-view,body:not(.home-mode):not(.reflex-mode) #reflex-view{display:none!important}
+  #home-view{display:block;animation:rise .35s ease}
+  .home-head{text-align:center;margin:1.2rem auto 2rem;max-width:38rem}
+  .home-head h1{margin:0;font-size:clamp(1.7rem,4vw,2.3rem);font-weight:600;color:var(--bright);letter-spacing:-.02em;line-height:1.2}
+  .home-head h1 .accent{color:var(--accent)}
+  .home-head p{margin:.6rem auto 0;color:var(--sub-soft);font-size:.98rem;line-height:1.65}
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;max-width:880px;margin:0 auto;width:100%}
+  .home-card{
+    text-align:left;background:var(--sub-alt);border:1px solid var(--line);border-radius:1.1rem;
+    padding:1.5rem 1.5rem 1.35rem;display:flex;flex-direction:column;gap:.85rem;min-height:19rem;
+    transition:border-color .18s ease,transform .18s ease,background .25s ease;
+  }
+  .home-card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .home-card:active{transform:translateY(-1px)}
+  .home-card .card-icon{
+    width:2.9rem;height:2.9rem;border-radius:.8rem;display:grid;place-items:center;
+    background:var(--accent-dim);color:var(--accent);flex:none;
+  }
+  .home-card .card-icon svg{width:1.45rem;height:1.45rem}
+  .home-card .card-title{display:block;margin:0;font-size:1.35rem;font-weight:600;color:var(--bright);letter-spacing:-.01em}
+  .home-card .card-desc{display:block;margin:0;color:var(--sub-soft);font-size:.93rem;line-height:1.65}
+  .home-preview{
+    margin-top:auto;background:var(--bg);border:1px solid var(--line);border-radius:.8rem;
+    min-height:5.2rem;display:flex;align-items:center;justify-content:center;padding:.9rem 1rem;overflow:hidden;
+  }
+  .preview-words{font-family:"Roboto Mono",monospace;font-size:1.02rem;line-height:1.7;color:var(--sub);text-align:center}
+  .preview-words .done{color:var(--bright)}
+  .preview-words .caret-demo{display:inline-block;width:3px;height:1.05em;background:var(--accent);border-radius:2px;vertical-align:-.18em;margin:0 .12em;animation:blink 1.05s ease-in-out infinite}
+  .preview-target{position:relative;width:4.4rem;height:4.4rem;flex:none}
+  .preview-target span{position:absolute;border-radius:50%;inset:0}
+  .preview-target .ring-1{background:var(--bright)}
+  .preview-target .ring-2{inset:16%;background:var(--accent)}
+  .preview-target .ring-3{inset:32%;background:var(--bright)}
+  .preview-target .ring-4{inset:43%;background:var(--accent)}
+  .home-card .card-meta{display:flex;flex-wrap:wrap;gap:.4rem}
+  .home-card .chip{font-family:"Roboto Mono",monospace;font-size:.72rem;color:var(--sub-soft);border:1px solid var(--line);border-radius:999px;padding:.22rem .6rem}
+  .home-card .card-go{display:inline-flex;align-items:center;gap:.45rem;font-family:"Roboto Mono",monospace;font-size:.88rem;font-weight:700;color:var(--accent)}
+  .home-card .card-go svg{width:1rem;height:1rem;transition:transform .18s ease}
+  .home-card:hover .card-go svg{transform:translateX(3px)}
+  .back-row{display:flex;justify-content:flex-start;max-width:880px;width:100%;margin:1.6rem auto 0}
+  body:not(.reflex-mode) .back-row{max-width:1150px}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:.5rem;font-family:"Roboto Mono",monospace;font-size:.86rem;
+    color:var(--sub-soft);background:var(--sub-alt);border:1px solid var(--line);border-radius:999px;
+    padding:.5rem 1rem .5rem .8rem;min-height:2.6rem;transition:color .15s ease,border-color .15s ease,background .25s ease;
+  }
+  .back-btn:hover{color:var(--bright);border-color:var(--accent)}
+  .back-btn svg{width:1rem;height:1rem}
+  body.typing .back-row{opacity:.12;pointer-events:none}
+  body:not(.home-mode):not(.reflex-mode) .config{margin-top:1.2rem}
+  body.home-mode .foot-row span:first-child,body.reflex-mode .foot-row span:first-child{visibility:hidden}
+  .back-row{transition:opacity .3s ease}
+
+  /* ---------- refleks / aim: satu sistem dengan mode ngetik ---------- */
+  #reflex-view{display:block;animation:rise .35s ease;max-width:880px;margin:0 auto;width:100%}
+  .reflex-config{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem .2rem;width:fit-content;max-width:100%;
+    margin:1.1rem auto 0;background:var(--sub-alt);border-radius:.8rem;padding:.4rem .7rem;transition:background .25s ease;
+  }
+  .reflex-config button{
+    font-family:"Roboto Mono",monospace;font-size:.84rem;color:var(--sub);
+    padding:.42rem .8rem;border-radius:.5rem;display:inline-flex;align-items:center;gap:.45rem;
+    transition:color .15s ease,background .15s ease;min-height:2.35rem;
+  }
+  .reflex-config button svg{width:.95rem;height:.95rem;flex:none}
+  .reflex-config button:hover{color:var(--bright)}
+  .reflex-config button.active{color:var(--accent);background:var(--accent-dim);font-weight:700}
   .reflex-panel{display:none}
-  .reflex-panel.active{display:block}
-  .reflex-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1.4rem;font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub);margin-bottom:.9rem;min-height:2.4rem}
-  .reflex-bar b{color:var(--bright);font-weight:700}
+  .reflex-panel.active{display:block;animation:rise .3s ease}
+  .reflex-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.5rem 1.5rem;font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub);margin:1.5rem 0 .8rem;min-height:2.2rem}
+  .reflex-bar b{color:var(--text);font-weight:700;font-size:1rem}
   .reflex-bar .best b{color:var(--accent)}
-  .reflex-dur{display:inline-flex;gap:.2rem;background:var(--sub-alt);border-radius:.55rem;padding:.2rem}
-  .reflex-dur button{font-family:"Roboto Mono",monospace;font-size:.8rem;color:var(--sub);padding:.3rem .7rem;border-radius:.4rem;min-height:2rem}
+  .reflex-dur{display:inline-flex;gap:.15rem;background:var(--sub-alt);border-radius:.55rem;padding:.2rem;align-self:center}
+  .reflex-dur button{font-family:"Roboto Mono",monospace;font-size:.8rem;color:var(--sub);padding:.3rem .7rem;border-radius:.4rem;min-height:2rem;transition:color .15s ease,background .15s ease}
+  .reflex-dur button:hover{color:var(--bright)}
   .reflex-dur button.active{color:var(--accent);background:var(--bg);font-weight:700}
-  .arena{position:relative;border:1px solid var(--line);border-radius:1rem;background:var(--sub-alt);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;transition:background .12s ease}
-  .arena .arena-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;pointer-events:none}
-  .arena .arena-big{font-size:2.1rem;font-weight:600;color:var(--bright);line-height:1.15}
-  .arena .arena-small{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub-soft);line-height:1.55;max-width:26rem}
-  #reaction-arena{height:min(52dvh,420px);min-height:280px}
-  #reaction-arena.waiting{background:var(--error)}
+  .arena{
+    position:relative;border:1px solid var(--line);border-radius:1rem;overflow:hidden;
+    background-color:var(--sub-alt);
+    background-image:radial-gradient(var(--line) 1.2px,transparent 1.3px);background-size:26px 26px;background-position:center;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;
+    transition:background-color .12s ease,border-color .12s ease;
+  }
+  .arena .arena-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;text-align:center;padding:1.2rem;pointer-events:none}
+  .arena .arena-big{font-size:2.15rem;font-weight:600;color:var(--bright);line-height:1.15;letter-spacing:-.01em}
+  .arena .arena-big.mono{font-family:"Roboto Mono",monospace}
+  .arena .arena-small{font-family:"Roboto Mono",monospace;font-size:.85rem;color:var(--sub-soft);line-height:1.6;max-width:27rem}
+  #reaction-arena{height:min(50dvh,400px);min-height:270px}
+  #reaction-arena.waiting{background-color:var(--error);background-image:none;border-color:var(--error)}
   #reaction-arena.waiting .arena-big,#reaction-arena.waiting .arena-small{color:#fff}
-  #reaction-arena.ready{background:var(--accent)}
+  #reaction-arena.ready{background-color:var(--accent);background-image:none;border-color:var(--accent)}
   #reaction-arena.ready .arena-big,#reaction-arena.ready .arena-small{color:var(--bg)}
-  #aim-arena{height:min(58dvh,480px);min-height:320px;cursor:crosshair;touch-action:none}
-  .aim-target{position:absolute;width:64px;height:64px;border-radius:50%;background:var(--accent);border:3px solid var(--bright);box-shadow:0 6px 22px rgba(0,0,0,.35);transform:translate(-50%,-50%);cursor:pointer;padding:0;min-height:0;animation:target-in .12s ease}
-  .aim-target::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--bg)}
-  @keyframes target-in{from{scale:.55;opacity:.4}to{scale:1;opacity:1}}
-  #cps-arena{height:min(52dvh,420px);min-height:280px}
-  #cps-arena:active{background:var(--accent-dim)}
-  .reflex-result{text-align:center;font-family:"Roboto Mono",monospace;font-size:.9rem;color:var(--sub-soft);margin-top:1rem;min-height:1.5rem;line-height:1.6}
+  #aim-arena{height:min(56dvh,460px);min-height:320px;cursor:crosshair;touch-action:none}
+  .aim-target{
+    position:absolute;width:66px;height:66px;border-radius:50%;padding:0;min-height:0;cursor:pointer;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle,var(--accent) 0 17%,var(--bright) 18% 35%,var(--accent) 36% 62%,var(--bright) 63% 82%,var(--accent) 83% 100%);
+    box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 0 0 2px rgba(0,0,0,.08);
+    animation:target-in .14s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes target-in{from{scale:.5;opacity:.3}to{scale:1;opacity:1}}
+  .hit-ripple{
+    position:absolute;width:66px;height:66px;border-radius:50%;pointer-events:none;
+    border:3px solid var(--accent);transform:translate(-50%,-50%);
+    animation:ripple .38s ease-out forwards;
+  }
+  .hit-ripple.miss{width:26px;height:26px;border-color:var(--error);border-width:2px}
+  @keyframes ripple{from{scale:.45;opacity:.95}to{scale:1.55;opacity:0}}
+  #cps-arena{height:min(50dvh,400px);min-height:270px}
+  #cps-arena:active{background-color:var(--accent-dim)}
+  .reflex-result{text-align:center;font-family:"Roboto Mono",monospace;font-size:.9rem;color:var(--sub-soft);margin-top:1.05rem;min-height:1.5rem;line-height:1.65}
   .reflex-result b{color:var(--accent)}
+  @media (max-width:720px){
+    .home-grid{grid-template-columns:1fr;max-width:30rem}
+    .home-card{min-height:0}
+    .home-head{margin:.6rem auto 1.4rem}
+    .back-row{margin-top:1.1rem}
+  }
   @media (max-width:640px){
-    .mode-switch{margin-top:1.3rem}
-    .mode-switch button{padding:.5rem 1.15rem;font-size:.86rem}
-    .reflex-head h1{font-size:1.4rem}
     .arena .arena-big{font-size:1.65rem}
     .aim-target{width:58px;height:58px}
+    .hit-ripple{width:58px;height:58px}
+    .reflex-config button{font-size:.8rem;padding:.4rem .6rem}
+    .home-card{padding:1.25rem}
   }
   @media (prefers-reduced-motion:reduce){
     .caret{transition:none;animation:none}
     .words{transition:none}
-    .results.show,.modal{animation:none}
+    .results.show,.modal,#home-view,#reflex-view,.reflex-panel.active{animation:none}
+    .aim-target,.hit-ripple,.preview-words .caret-demo{animation:none}
+    .home-card,.home-card .card-go svg{transition:none}
   }
 </style>
 </head>
-<body>
+<body class="home-mode">
 <div class="page">
 
   <header>
@@ -392,9 +474,11 @@
   </header>
 
 
-  <div class="mode-switch" role="group" aria-label="Pilih latihan">
-    <button id="switch-ngetik" class="active" aria-pressed="true">ngetik</button>
-    <button id="switch-refleks" aria-pressed="false">refleks / aim</button>
+  <div class="back-row">
+    <button class="back-btn" id="back-home" aria-label="Kembali ke pilihan latihan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      kembali ke pilihan
+    </button>
   </div>
 
   <div class="config" role="group" aria-label="Pengaturan tes">
@@ -429,6 +513,42 @@
   </div>
 
   <main>
+    <section id="home-view" aria-label="Pilih latihan">
+      <div class="home-head">
+        <h1>mau latihan <span class="accent">apa</span> hari ini?</h1>
+        <p>Satu pintu buat kecepatan tanganmu. Pilih mengetik buat melatih jemari, atau refleks buat melatih reaksi dan aim.</p>
+      </div>
+      <div class="home-grid">
+        <button class="home-card" id="choose-ngetik" aria-label="Mulai latihan mengetik">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg>
+          </span>
+          <span class="card-title">latihan mengetik</span>
+          <span class="card-desc">Tes kecepatan mengetik 10 jari dalam 48 bahasa, mode kata atau kalimat, dengan WPM dan akurasi langsung.</span>
+          <span class="home-preview" aria-hidden="true">
+            <span class="preview-words"><span class="done">latih jemari</span><span class="caret-demo"></span> naikkan laju<br>cepat tepat tanpa lihat keyboard</span>
+          </span>
+          <span class="card-meta" aria-hidden="true"><span class="chip">48 bahasa</span><span class="chip">wpm</span><span class="chip">akurasi</span></span>
+          <span class="card-go">mulai mengetik
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+        <button class="home-card" id="choose-refleks" aria-label="Mulai latihan refleks dan aim">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          </span>
+          <span class="card-title">refleks / aim</span>
+          <span class="card-desc">Buat pro player dan calon pro player: tes reaksi, aim target, dan klik cepat. Rekormu tersimpan di browser ini.</span>
+          <span class="home-preview" aria-hidden="true">
+            <span class="preview-target"><span class="ring-1"></span><span class="ring-2"></span><span class="ring-3"></span><span class="ring-4"></span></span>
+          </span>
+          <span class="card-meta" aria-hidden="true"><span class="chip">reaksi ms</span><span class="chip">aim target</span><span class="chip">cps</span></span>
+          <span class="card-go">mulai refleks
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+      </div>
+    </section>
     <section id="test-view">
       <div class="lang-wrap">
         <button class="lang" id="lang-btn" aria-haspopup="dialog" title="Ganti bahasa">
@@ -501,14 +621,19 @@
     </section>
 
     <section id="reflex-view" aria-label="Latihan refleks dan aim">
-      <div class="reflex-head">
-        <h1>latihan refleks &amp; aim</h1>
-        <p>Buat pro player dan calon pro player: latih kecepatan reaksi, ketepatan aim, dan klik secepat mungkin. Rekormu tersimpan di browser ini.</p>
-      </div>
-      <div class="reflex-tabs" role="group" aria-label="Pilih latihan refleks">
-        <button data-reflex-tab="reaction" class="active" aria-pressed="true">tes reaksi</button>
-        <button data-reflex-tab="aim" aria-pressed="false">aim target</button>
-        <button data-reflex-tab="cps" aria-pressed="false">klik cepat (CPS)</button>
+      <div class="reflex-config" role="group" aria-label="Pilih latihan refleks">
+        <button data-reflex-tab="reaction" class="active" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+          tes reaksi
+        </button>
+        <button data-reflex-tab="aim" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          aim target
+        </button>
+        <button data-reflex-tab="cps" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 3 7.5 18 2.2-7.3L21 11.5 4 3Z"/></svg>
+          klik cepat (CPS)
+        </button>
       </div>
 
       <div class="reflex-panel active" id="panel-reaction">
@@ -559,7 +684,7 @@
         </div>
         <div class="arena" id="cps-arena" role="button" tabindex="0" aria-label="Area tes klik cepat. Klik sebanyak mungkin di sini.">
           <div class="arena-msg">
-            <div class="arena-big" id="cps-big">klik untuk mulai</div>
+            <div class="arena-big mono" id="cps-big">klik untuk mulai</div>
             <div class="arena-small" id="cps-small">klik pertama memulai timer. sesudah itu klik terus secepat yang kamu bisa.</div>
           </div>
         </div>
@@ -596,7 +721,7 @@
         <p>Salah ketik? Tekan <b>Backspace</b> untuk membetulkan, bahkan kembali ke kata sebelumnya yang masih salah. Spasi melompat ke kata berikutnya.</p>
         <p>Mode <b>kata</b> berisi kata acak dari bahasa pilihanmu — klik nama bahasa di atas teks untuk mengganti, ada <b>48 bahasa</b> dari Jawa, Sunda, dan Melayu sampai Inggris, Jepang, Arab, dan Mandarin. Nyalakan <b>tanda baca</b> atau <b>angka</b> untuk tantangan ekstra. Mode <b>kalimat</b> berisi kalimat utuh dengan huruf kapital dan titik.</p>
         <p>Bahasa Jepang memakai <b>romaji</b> dan Mandarin memakai <b>pinyin</b> supaya bisa diketik dengan keyboard biasa. Bahasa beraksara lain — Arab, Ibrani, Persia, Urdu, Korea, Rusia, Hindi, Thailand, dan lainnya — mengikuti layout keyboard bahasa tersebut.</p>
-        <p>Selain mengetik, ada mode <b>refleks / aim</b> di tombol atas: tes reaksi, aim target, dan klik cepat (CPS) buat melatih kecepatan tangan. Rekor tiap latihan tersimpan di browser ini.</p>
+        <p>Di layar awal kamu bisa memilih <b>latihan mengetik</b> atau <b>refleks / aim</b>: tes reaksi, aim target, dan klik cepat (CPS) buat melatih kecepatan tangan. Tombol <b>kembali ke pilihan</b> di atas membawamu balik ke layar awal kapan pun. Rekor tiap latihan tersimpan di browser ini.</p>
         <p>Pilihan bahasa dan daftar kata umum ini terinspirasi dari <b>Monkeytype</b>, proyek open source berlisensi GPL-3.0.</p>
       </div>
     </div>
@@ -1194,7 +1319,7 @@
       if(e.key==="Escape"){ e.preventDefault(); if(activePopup) closePopup(); else closeLangModal(); }
       return; /* biarkan mengetik di kotak pencarian bahasa */
     }
-    if(document.body.classList.contains("reflex-mode")) return;
+    if(document.body.classList.contains("reflex-mode")||document.body.classList.contains("home-mode")) return;
     if(e.key==="Tab"){
       e.preventDefault();
       var target=$("results").classList.contains("show")?$("res-next"):$("restart-btn");
@@ -1255,8 +1380,8 @@
   });
   $("res-retry").addEventListener("click",function(){ reset(true); });
   $("res-next").addEventListener("click",function(){ reset(true); });
-  $("brand").addEventListener("click",function(e){ e.preventDefault(); setMainMode("ngetik"); reset(true); });
-  $("nav-test").addEventListener("click",function(){ setMainMode("ngetik"); reset(true); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("brand").addEventListener("click",function(e){ e.preventDefault(); setMainMode("home"); });
+  $("nav-test").addEventListener("click",function(){ setMainMode("home"); window.scrollTo({top:0,behavior:"smooth"}); });
 
   /* popup riwayat skor & cara main: klik nav membuka, klik area di luar
      popup, tombol tutup, atau Esc menutupnya */
@@ -1282,7 +1407,7 @@
       activePopupBtn.setAttribute("aria-expanded","false");
       /* fokus ke area ketik supaya spasi tidak membuka popup lagi;
          di layar hasil, kembali ke tombol nav */
-      if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")) activePopupBtn.focus();
+      if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")||document.body.classList.contains("home-mode")) activePopupBtn.focus();
       else focusInput();
       activePopupBtn=null;
     }
@@ -1383,7 +1508,7 @@
     requestAnimationFrame(moveCaret);
     /* kembalikan fokus ke area ketik: kalau fokus tetap di tombol tema,
        spasi berikutnya malah mengganti tema lagi, bukan pindah kata */
-    if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")) $("theme-btn").blur();
+    if($("results").classList.contains("show")||document.body.classList.contains("reflex-mode")||document.body.classList.contains("home-mode")) $("theme-btn").blur();
     else focusInput();
   });
 
@@ -1409,24 +1534,25 @@
   function loadNum(key){ var v=parseFloat(store.get(key)); return isNaN(v)?null:v; }
 
   function setMainMode(which){
-    var reflex=which==="refleks";
+    var reflex=which==="refleks", home=which==="home";
     document.body.classList.toggle("reflex-mode",reflex);
-    $("switch-ngetik").classList.toggle("active",!reflex);
-    $("switch-ngetik").setAttribute("aria-pressed",!reflex);
-    $("switch-refleks").classList.toggle("active",reflex);
-    $("switch-refleks").setAttribute("aria-pressed",reflex);
-    $("nav-test").style.color=reflex?"":"var(--accent)";
-    if(reflex){ inputEl.blur(); wrapEl.classList.remove("unfocused"); }
-    else { stopReflexTimers(); resetReflexPanels(); }
+    document.body.classList.toggle("home-mode",home);
+    $("nav-test").style.color=home?"var(--accent)":"";
+    if(reflex||home){ inputEl.blur(); wrapEl.classList.remove("unfocused"); }
+    if(!reflex){ stopReflexTimers(); resetReflexPanels(); }
+    if(home){ reset(false); }
+    window.scrollTo({top:0,behavior:"smooth"});
   }
-  $("switch-ngetik").addEventListener("click",function(){
+  $("choose-ngetik").addEventListener("click",function(){
     setMainMode("ngetik");
     reset(window.matchMedia("(pointer:fine)").matches);
   });
-  $("switch-refleks").addEventListener("click",function(){
+  $("choose-refleks").addEventListener("click",function(){
     setMainMode("refleks");
     renderReflexBests();
-    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("back-home").addEventListener("click",function(){
+    setMainMode("home");
   });
   document.querySelectorAll("[data-reflex-tab]").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -1500,6 +1626,13 @@
     var best=loadNum(aimBestKey());
     $("aim-best").textContent=best==null?"—":best+" target";
   }
+  function aimRipple(left,top,miss){
+    var arena=$("aim-arena"), r=document.createElement("span");
+    r.className="hit-ripple"+(miss?" miss":"");
+    r.style.left=left; r.style.top=top;
+    arena.appendChild(r);
+    setTimeout(function(){ r.remove(); },420);
+  }
   function aimSpawn(){
     var arena=$("aim-arena"), old=arena.querySelector(".aim-target");
     if(old) old.remove();
@@ -1513,6 +1646,7 @@
       if(!aim.running) return;
       aim.hits++; aim.shots++;
       aim.hitTimes.push(performance.now()-aim.targetAt);
+      aimRipple(t.style.left,t.style.top,false);
       renderAimStats(Math.max(0,Math.ceil((aim.endsAt-performance.now())/1000)));
       aimSpawn();
     });
@@ -1557,6 +1691,8 @@
     e.preventDefault();
     if(!aim.running){ aimStart(); return; }
     aim.shots++; /* klik meleset */
+    var rect=$("aim-arena").getBoundingClientRect();
+    aimRipple((e.clientX-rect.left)+"px",(e.clientY-rect.top)+"px",true);
     renderAimStats(Math.max(0,Math.ceil((aim.endsAt-performance.now())/1000)));
   });
   document.querySelectorAll("[data-aim-dur]").forEach(function(btn){
